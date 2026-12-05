@@ -43,6 +43,12 @@ test_revoked (test_core.Tests.test_revoked) ... ok
 test_valid (test_core.Tests.test_valid) ... ok
 test_wrong_policy_tenant (test_core.Tests.test_wrong_policy_tenant) ... ok
 test_wrong_role (test_core.Tests.test_wrong_role) ... ok
+test_every_catalogued_atlas_and_nist_item_is_used (test_frameworks.FrameworkMapping.test_every_catalogued_atlas_and_nist_item_is_used) ... ok
+test_every_threat_states_residual_risk_and_a_stride_category (test_frameworks.FrameworkMapping.test_every_threat_states_residual_risk_and_a_stride_category) ... ok
+test_every_top10_and_stride_item_is_mapped_or_explained (test_frameworks.FrameworkMapping.test_every_top10_and_stride_item_is_mapped_or_explained) ... ok
+test_mapping_rejects_invented_ids (test_frameworks.FrameworkMapping.test_mapping_rejects_invented_ids) ... ok
+test_only_catalogued_framework_ids_are_used (test_frameworks.FrameworkMapping.test_only_catalogued_framework_ids_are_used) ... ok
+test_threats_name_real_controls_backed_by_tagged_tests (test_frameworks.FrameworkMapping.test_threats_name_real_controls_backed_by_tagged_tests) ... ok
 test_contract_valid_and_matrix (test_identity_policy.Contracts.test_contract_valid_and_matrix) ... ok
 test_four_authorities_are_enumerable_per_capability (test_identity_policy.Contracts.test_four_authorities_are_enumerable_per_capability) ... ok
 test_irreversible_without_approval_and_missing_scope_flagged (test_identity_policy.Contracts.test_irreversible_without_approval_and_missing_scope_flagged) ... ok
@@ -177,6 +183,6 @@ test_path_escape_symlink_and_secret_files_denied (test_toolplane.Sandboxing.test
 test_schema_subset (test_toolplane.Validation.test_schema_subset) ... ok
 
 ----------------------------------------------------------------------
-Ran 176 tests in 1.050s
+Ran 182 tests in 1.036s
 
 OK

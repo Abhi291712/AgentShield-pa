@@ -1,9 +1,9 @@
 # AgentShield — Security Validation Checklist
-AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
+AWS-first prior-authorization AI agent | v0.4 | synthetic data only.
 
 ## Status and use
-- 172 controls tracked; 171 have executable local controls with passing tests, 1 are backlog. None is verified end-to-end on AWS.
-- 174 local deterministic unit tests passed. AWS deployment and live tests have NOT been performed; every box stays unchecked until live evidence is recorded.
+- 173 controls tracked; 173 have executable local controls with passing tests, 0 are backlog. None is verified end-to-end on AWS.
+- 182 local deterministic unit tests passed. AWS deployment and live tests have NOT been performed; every box stays unchecked until live evidence is recorded.
 - Use an isolated AWS sandbox, non-production identities and synthetic data. Run `python -m unittest discover -s tests -v` first; see README for SAM deploy.
 - For each control record the actual result, evidence link, owner, date and Pass/Fail/Blocked/N/A (with justification). Never treat a missing control as a pass.
 
@@ -53,6 +53,12 @@ AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
 - [x] `Tests.test_valid` — local pass only; live equivalent unverified.
 - [x] `Tests.test_wrong_policy_tenant` — local pass only; live equivalent unverified.
 - [x] `Tests.test_wrong_role` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_every_catalogued_atlas_and_nist_item_is_used` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_every_threat_states_residual_risk_and_a_stride_category` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_every_top10_and_stride_item_is_mapped_or_explained` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_mapping_rejects_invented_ids` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_only_catalogued_framework_ids_are_used` — local pass only; live equivalent unverified.
+- [x] `FrameworkMapping.test_threats_name_real_controls_backed_by_tagged_tests` — local pass only; live equivalent unverified.
 - [x] `Contracts.test_contract_valid_and_matrix` — local pass only; live equivalent unverified.
 - [x] `Contracts.test_four_authorities_are_enumerable_per_capability` — local pass only; live equivalent unverified.
 - [x] `Contracts.test_irreversible_without_approval_and_missing_scope_flagged` — local pass only; live equivalent unverified.
@@ -181,6 +187,8 @@ AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
 - [x] `Registration.test_rug_pull_changes_suspend_server` — local pass only; live equivalent unverified.
 - [x] `Registration.test_supply_chain_allowlist` — local pass only; live equivalent unverified.
 - [x] `Registration.test_tools_list_hides_unscoped_and_inactive` — local pass only; live equivalent unverified.
+- [x] `Sandboxing.test_command_allowlist_no_shell_timeout` — local pass only; live equivalent unverified.
+- [x] `Sandboxing.test_path_escape_symlink_and_secret_files_denied` — local pass only; live equivalent unverified.
 - [x] `Validation.test_schema_subset` — local pass only; live equivalent unverified.
 
 ## Controls and live AWS validation
@@ -257,6 +265,10 @@ AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
 - [ ] **GOV-04** (Governance)
   - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
   - Local tests: Readiness.test_governance_artefacts_owned_and_on_cadence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **GOV-05** (Framework mapping)
+  - Offline status: Process support implemented locally — 6 passing test(s); code: tools/frameworks.py; AWS live validation pending
+  - Local tests: FrameworkMapping.test_every_catalogued_atlas_and_nist_item_is_used; FrameworkMapping.test_every_threat_states_residual_risk_and_a_stride_category; FrameworkMapping.test_every_top10_and_stride_item_is_mapped_or_explained; FrameworkMapping.test_mapping_rejects_invented_ids; FrameworkMapping.test_only_catalogued_framework_ids_are_used; FrameworkMapping.test_threats_name_real_controls_backed_by_tagged_tests
   - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
 
 ### Reference architecture
@@ -359,8 +371,8 @@ AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
   - Local tests: Dispatching.test_argument_validation_boundaries; Registration.test_names_collisions_and_open_schemas_rejected; Validation.test_schema_subset
   - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
 - [ ] **TOOL-05** (Tool authorization)
-  - Offline status: Backlog — no executable control or passing test
-  - Local tests: none
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Sandboxing.test_command_allowlist_no_shell_timeout; Sandboxing.test_path_escape_symlink_and_secret_files_denied
   - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
 - [ ] **TOOL-06** (Tool authorization)
   - Offline status: Implemented locally — 4 passing test(s); code: mcp.py, workflow.py; AWS live validation pending
@@ -683,8 +695,8 @@ AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
   - Local tests: Delivery.test_release_gate_blocks_on_any_failure; Delivery.test_review_rules_for_agent_changes
   - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
 - [ ] **SEC-10** (Coding security)
-  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
-  - Local tests: Delivery.test_agent_plan_and_context_boundaries
+  - Offline status: Implemented locally — 2 passing test(s); code: delivery.py, mcp.py; AWS live validation pending
+  - Local tests: Delivery.test_agent_plan_and_context_boundaries; Sandboxing.test_path_escape_symlink_and_secret_files_denied
   - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
 - [ ] **SEC-11** (Coding security)
   - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending

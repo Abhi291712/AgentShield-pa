@@ -4,7 +4,7 @@
 
 Agents are not chatbots. They read content an attacker can influence (documents, tool output, retrieved text) and act with real authority. One poisoned document or one over-privileged tool turns a text problem into a data leak or a wrong decision. Prompts are advice; controls have to live outside the model, be tested, and fail closed. That is what this project builds.
 
-> **Status: v0.3, synthetic healthcare payer sandbox (prior authorization).** 176 offline tests pass. Nothing has been validated on a live AWS account yet. This is a research and portfolio project, not a certified or production-ready security product, and it must never be used with real patient data.
+> **Status: v0.4, synthetic healthcare payer sandbox (prior authorization).** 182 offline tests pass. Nothing has been validated on a live AWS account yet. This is a research and portfolio project, not a certified or production-ready security product, and it must never be used with real patient data.
 
 ## What AgentShield does in practice
 
@@ -33,6 +33,7 @@ In short, the project demonstrates how to keep an AI agent's access narrow, requ
 | **Evals and red teaming** | Versioned regression sets, release gate, judge calibration, mutation-based attack simulation | `evals.py` |
 | **Incident response** | Kill switches (global, tenant, agent, tool), detection rules, containment, forensics, gated recovery, tabletops | `incident.py` |
 | **Secure delivery** | Secret, vulnerability and dependency scans; change boundaries for AI-written code; release gate | `delivery.py` |
+| **Framework mapping** | 17 threats mapped to STRIDE, OWASP LLM Top 10 (2025), OWASP Agentic Top 10 (2026), MITRE ATLAS and NIST AI RMF, each tied to controls with passing tests and a stated residual risk; tests reject invented IDs and unexplained gaps | `tools/frameworks.py` |
 | **Readiness** | Governance checks and a production gate where missing evidence means no-go | `readiness.py` |
 
 Every request to `POST /cases/{case_id}/agent` runs through `pipeline.py`: kill switch, authorization, quota, bounded agent run, output checks, audit, and failure handling.
@@ -51,7 +52,7 @@ flowchart LR
   P --> AU[(Audit table, write-once)]
 ```
 
-Full layer table and trust boundaries: [`docs/architecture.md`](docs/architecture.md). Threat models: [`docs/threat-model.md`](docs/threat-model.md), [`docs/rag-threat-model.md`](docs/rag-threat-model.md).
+Full layer table and trust boundaries: [`docs/architecture.md`](docs/architecture.md). Threat models: [`docs/threat-model.md`](docs/threat-model.md), [`docs/rag-threat-model.md`](docs/rag-threat-model.md). Framework mapping (STRIDE, OWASP LLM and Agentic Top 10, MITRE ATLAS, NIST AI RMF): [`docs/framework-mapping.md`](docs/framework-mapping.md).
 
 ## Quick start
 
@@ -68,10 +69,10 @@ python -m unittest discover -s tests -v
 python -m pip install cfn-lint==1.61.0
 cfn-lint template.yaml
 python tools/gen_coverage.py
-git diff --exit-code -- docs/coverage.csv docs/validation-checklist.md
+git diff --exit-code -- docs/coverage.csv docs/validation-checklist.md docs/framework-mapping.md
 ```
 
-The coverage generator updates the two documentation files from the tests and control register. If the final `git diff` reports changes, review and commit those generated updates. On Windows, the symlink security tests may need Developer Mode or symlink privileges; WSL is another way to run them in an environment like CI's Ubuntu runner.
+The coverage generator updates the three documentation files from the tests and control register. If the final `git diff` reports changes, review and commit those generated updates. On Windows, the symlink security tests may need Developer Mode or symlink privileges; WSL is another way to run them in an environment like CI's Ubuntu runner.
 
 ### Deploy to an AWS sandbox
 Requires AWS CLI, SAM CLI, Python 3.12, and a Bedrock model that supports Converse with tool use. Use a sandbox account with budget alerts. No credentials in the repository.
@@ -105,6 +106,7 @@ Each control has an ID (`tools/controls.py`) and each test is tagged with the co
 - No MCP transport, Bedrock Guardrails resource, Cedar/Rego syntax, or SIEM export yet.
 - Quotas are per Lambda container; fleet-wide limits rely on API throttles and reserved concurrency.
 - The Lambda role still has table-wide read; a compromised function remains a trust boundary.
+- The framework mapping is a self-assessment, not an audit or certification. MITRE ATLAS IDs were checked against data release 2026.07 and change monthly. ASI07 (inter-agent communication) is out of scope for a single-agent design.
 - Governance and delivery modules provide tooling and templates, not proof that a team follows the practice.
 
 ## Roadmap
