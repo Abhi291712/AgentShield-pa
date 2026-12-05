@@ -20,18 +20,18 @@ class Identity(unittest.TestCase):
         a = dict(user=USER, agent_id='agent1', requested={'tool:read'}, audience='tools', agent_max={'tool:read'}, case_id='PA-001'); a.update(kw)
         return self.svc.exchange(**a)
 
-    @covers('6.1', '6.2', '6.3')
+    @covers('IDN-01', 'IDN-02', 'IDN-03')
     def test_exchange_binds_agent_user_audience_case(self):
         c = self.svc.verify(self.tok(), 'tools', scope='tool:read', case_id='PA-001', tenant='a')
         self.assertEqual((c['sub'], c['act']['sub'], c['aud'], c['case']), ('agent1', 'u1', 'tools', 'PA-001'))
 
-    @covers('6.4', '6.1')
+    @covers('IDN-04', 'IDN-01')
     def test_scope_is_intersection_never_widened(self):
         with self.assertRaises(Denied): self.tok(requested={'case:read'})          # user has it, agent may not hold it
         with self.assertRaises(Denied): self.tok(requested={'tool:write'}, agent_max={'tool:write'})  # agent may, user may not
         with self.assertRaises(Denied): self.tok(requested=set())
 
-    @covers('6.3', '6.7')
+    @covers('IDN-03', 'IDN-07')
     def test_audience_expiry_and_ttl_cap(self):
         t = self.tok(ttl=99999)
         with self.assertRaises(Denied): self.svc.verify(t, 'other')
@@ -39,7 +39,7 @@ class Identity(unittest.TestCase):
         self.clk.t += 301
         with self.assertRaises(Denied): self.svc.verify(t, 'tools')
 
-    @covers('6.3')
+    @covers('IDN-03')
     def test_tamper_and_alg_none_rejected(self):
         h, p, s = self.tok().split('.')
         with self.assertRaises(Denied): self.svc.verify(h + '.' + p[:-2] + 'xx.' + s, 'tools')
@@ -47,19 +47,19 @@ class Identity(unittest.TestCase):
         with self.assertRaises(Denied): self.svc.verify(none + '.' + p + '.', 'tools')
         with self.assertRaises(Denied): self.svc.verify('garbage', 'tools')
 
-    @covers('6.5', '6.7')
+    @covers('IDN-05', 'IDN-07')
     def test_single_use_replay_rejected(self):
         t = self.tok(); self.svc.verify(t, 'tools', single_use=True)
         with self.assertRaises(Denied): self.svc.verify(t, 'tools', single_use=True)
 
-    @covers('6.7')
+    @covers('IDN-07')
     def test_revocation_by_token_agent_user(self):
         for rev in (lambda t, c: self.svc.revoke_token(c['jti']), lambda t, c: self.svc.revoke_agent('agent1'), lambda t, c: self.svc.revoke_user('u1')):
             svc = TokenService(KeyRing('k1', b'x' * 32), clock=self.clk); self.svc = svc
             t = self.tok(); rev(t, svc.verify(t, 'tools'))
             with self.assertRaises(Denied): svc.verify(t, 'tools')
 
-    @covers('6.6', '15.1.3')
+    @covers('IDN-06', 'SEC-04')
     def test_rolling_key_rotation(self):
         t = self.tok(); self.svc.ring.rotate('k2', b'y' * 32)
         self.svc.verify(t, 'tools')                                   # old token still valid during roll
@@ -69,7 +69,7 @@ class Identity(unittest.TestCase):
         with self.assertRaises(Denied): self.svc.verify(t, 'tools')  # old key retired
         with self.assertRaises(Invalid): KeyRing('k', b'short')
 
-    @covers('6.1', '2.3')
+    @covers('IDN-01', 'FAIL-03')
     def test_case_and_tenant_binding_and_confused_deputy(self):
         c = self.svc.verify(self.tok(), 'tools')
         with self.assertRaises(Denied): self.svc.verify(self.tok(), 'tools', case_id='PA-002')
@@ -78,7 +78,7 @@ class Identity(unittest.TestCase):
         with self.assertRaises(Denied): check_confused_deputy(c, 'a', 'PA-009')
         check_confused_deputy(c, 'a', 'PA-001')
 
-    @covers('6.5')
+    @covers('IDN-05')
     def test_just_in_time_access(self):
         j = JitBroker(clock=self.clk); rid = j.request('u1', {'tool:write'}, 'urgent fix', ttl=99999)
         with self.assertRaises(Denied): j.approve(rid, 'u1')              # no self-approval
@@ -89,7 +89,7 @@ class Identity(unittest.TestCase):
         self.clk.t += 1000; self.assertEqual(j.scopes_for('u1'), set())
         with self.assertRaises(Invalid): j.request('u1', set(), '')
 
-    @covers('6.6', '15.1.1', '15.1.2')
+    @covers('IDN-06', 'SEC-02', 'SEC-03')
     def test_secrets_never_print_or_pickle(self):
         s = SecretProvider(lambda n: 'hunter2hunter2').get('db'); self.assertNotIn('hunter2', repr(s) + str(s) + json.dumps({'s': str(s)}))
         self.assertEqual(s.reveal(), 'hunter2hunter2')
@@ -102,21 +102,21 @@ def req(action='tool:call', tenant='a', rtenant='a', cls='phi', net='vpn'):
 
 
 class PolicyEngine(unittest.TestCase):
-    @covers('18.1', '18.2', '18.3', '18.8', '7.2')
+    @covers('POL-01', 'POL-02', 'POL-03', 'POL-08', 'TOOL-02')
     def test_default_deny_and_permit(self):
         p = pii_outside_vpn_policy()
         self.assertTrue(p.evaluate(req()).allowed)
         self.assertEqual(p.evaluate(req(action='tool:write')).reason, 'default_deny')
         self.assertEqual(p.evaluate(req(tenant='b')).reason, 'default_deny')
 
-    @covers('18.7')
+    @covers('POL-07')
     def test_pii_tool_from_outside_vpn_forbidden_and_missing_context_fails_closed(self):
         p = pii_outside_vpn_policy()
         self.assertEqual(p.evaluate(req(net='public')).reason, 'forbidden')
         r = req(); del r['context']['network']; self.assertFalse(p.evaluate(r).allowed)
         self.assertTrue(p.evaluate(req(cls='synthetic', net='public')).allowed)
 
-    @covers('18.4', '18.5', '18.8')
+    @covers('POL-04', 'POL-05', 'POL-08')
     def test_forbid_overrides_permit_and_type_errors_do_not_grant(self):
         ps = PolicySet([{'id': 'p', 'effect': 'permit', 'owner': 'o', 'description': 'd', 'actions': '*'},
                         {'id': 'f', 'effect': 'forbid', 'owner': 'o', 'description': 'd', 'actions': '*', 'when': {'eq': ['resource.x', 1]}}], 'v1')
@@ -124,7 +124,7 @@ class PolicyEngine(unittest.TestCase):
         ps2 = PolicySet([{'id': 'p', 'effect': 'permit', 'owner': 'o', 'description': 'd', 'actions': '*', 'when': {'lt': ['resource.x', 5]}}], 'v1')
         self.assertFalse(ps2.evaluate({'action': 'a', 'resource': {'x': 'str'}}).allowed)
 
-    @covers('18.11', '18.9')
+    @covers('POL-11', 'POL-09')
     def test_invalid_policy_rejected_at_load(self):
         ok = {'id': 'p', 'effect': 'permit', 'owner': 'o', 'description': 'd', 'actions': '*'}
         for bad in ({**ok, 'effect': 'allow'}, {**ok, 'owner': ''}, {**ok, 'actions': []}, {**ok, 'when': {'bogus': ['a', 1]}}, {**ok, 'when': {'eq': 'x'}}):
@@ -134,7 +134,7 @@ class PolicyEngine(unittest.TestCase):
         for _ in range(8): deep = {'not': deep}
         with self.assertRaises(PolicyError): PolicySet([{**ok, 'when': deep}], 'v')
 
-    @covers('18.9', '18.10')
+    @covers('POL-09', 'POL-10')
     def test_versioned_rollout_shadow_promote_rollback(self):
         tests = [{'name': 'vpn ok', 'request': req(), 'expect': True}, {'name': 'public denied', 'request': req(net='public'), 'expect': False}]
         mgr = PolicyManager(pii_outside_vpn_policy(), tests)
@@ -148,7 +148,7 @@ class PolicyEngine(unittest.TestCase):
         mgr.rollback(); self.assertEqual(mgr.active.version, 'demo-1')
         with self.assertRaises(PolicyError): mgr.promote('')
 
-    @covers('18.10', '9.4')
+    @covers('POL-10', 'OBS-04')
     def test_policy_digest_changes_with_content(self):
         a = pii_outside_vpn_policy(); b = PolicySet(a.policies[:1], 'x'); self.assertNotEqual(a.digest, b.digest)
 
@@ -156,22 +156,22 @@ class PolicyEngine(unittest.TestCase):
 class Contracts(unittest.TestCase):
     def good(self): return AgentContract('a1', 'secops', 'advise', [Capability('read_case', 0, 'phi', False, 1, 'tool:read'), Capability('write_note', 1, 'internal', False, 1, 'tool:note')])
 
-    @covers('7.9', '7.10', '7.3')
+    @covers('TOOL-09', 'TOOL-10', 'TOOL-03')
     def test_contract_valid_and_matrix(self):
         c = self.good(); self.assertEqual(c.validate(), []); m = c.matrix(); self.assertEqual(m[0]['tier'], 'read'); self.assertEqual(m[1]['tier'], 'write_reversible')
 
-    @covers('7.3', '7.10')
+    @covers('TOOL-03', 'TOOL-10')
     def test_irreversible_without_approval_and_missing_scope_flagged(self):
         c = self.good(); c.capabilities.append(Capability('issue_auth', 2, 'phi', False, 1, '')); issues = ' '.join(c.validate())
         self.assertIn('must require approval', issues); self.assertIn('scope required', issues)
 
-    @covers('7.3', '4.3', '1.3')
+    @covers('TOOL-03', 'ARCH-03', 'AUTH-03')
     def test_lethal_trifecta_and_blast_radius(self):
         c = self.good(); base = c.blast_radius()
         c.capabilities += [Capability('read_web', 0, 'synthetic', False, 1, 'tool:web', reads_untrusted=True), Capability('send_email', 3, 'internal', True, 1, 'tool:mail')]
         self.assertTrue(c.lethal_trifecta()); self.assertTrue(any('trifecta' in i for i in c.validate())); self.assertGreater(c.blast_radius(), base)
 
-    @covers('1.2', '7.1')
+    @covers('AUTH-02', 'TOOL-01')
     def test_four_authorities_are_enumerable_per_capability(self):
         self.assertEqual({r['tier'] for r in self.good().matrix()}, {'read', 'write_reversible'})
 

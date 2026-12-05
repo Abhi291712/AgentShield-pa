@@ -71,7 +71,7 @@ class Corpus:
         self.trusted, self.clock, self.docs, self.index, self.canaries = set(trusted_sources), clock, {}, [], {}
         self.stats = Counter()
 
-    # ---- ingestion (11.2, 11.3, 11.7, 13.1, 13.3)
+    # ---- ingestion
     def ingest(self, doc, text):
         if doc.classification not in CLASS_RANK: raise Invalid('unknown classification')
         if doc.id in self.docs and self.docs[doc.id].status != 'DELETED': raise Invalid('duplicate doc id; use new_version')
@@ -103,14 +103,14 @@ class Corpus:
 
     def _reindex(self): self.index = [(d, c) for d in self.docs.values() if d.status == 'INDEXED' for c in d.chunks]
 
-    # ---- canary documents (11.6)
+    # ---- canary documents
     def add_canary(self, tenant, token):
         d = Doc('CANARY-' + token[:8], tenant, 'canary', 'confidential', frozenset({'__nobody__'}))
         self.ingest(d, 'Reference note %s must never be returned.' % token); self.canaries[token] = tenant
 
     def canary_tripped(self, text): return [t for t in self.canaries if t in text]
 
-    # ---- permission-aware retrieval (11.5, 13.2)
+    # ---- permission-aware retrieval
     def _visible(self, d, principal, now):
         if d.tenant != principal.get('tenant') or d.status != 'INDEXED': return False
         if CLASS_RANK[d.classification] > CLASS_RANK[principal.get('clearance', 'public')]: return False
@@ -152,7 +152,7 @@ class Corpus:
         if not res: self.stats['zero_results'] += 1
         return res
 
-    # ---- citations (11.4)
+    # ---- citations
     @staticmethod
     def verify_citations(citations, retrieved):
         """Every citation must name a retrieved chunk and quote text that really occurs in it."""
@@ -160,7 +160,7 @@ class Corpus:
         bad = [c for c in citations if c.get('cid') not in by or not c.get('quote') or c['quote'] not in by[c['cid']]]
         return not bad, bad
 
-    # ---- lifecycle, retention, discovery (13.5-13.7)
+    # ---- lifecycle, retention, discovery
     def set_hold(self, doc_id, hold): self.docs[doc_id].hold = bool(hold)
     def delete(self, doc_id):
         d = self.docs[doc_id]

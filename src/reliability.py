@@ -110,7 +110,7 @@ class LoopGuard:
         if self.steps > self.max or self.seen[key] > self.limit: raise RateLimited('agent loop detected')
 
 
-# --- failure classification (10.9): what should the runtime do when the agent hits each failure mode?
+# --- failure classification: what should the runtime do when the agent hits each failure mode?
 FAILURES = {
     'tool_loop': 'abort_and_escalate', 'budget_exceeded': 'abort_and_escalate', 'timeout': 'retry_if_idempotent_then_escalate',
     'invalid_output': 'escalate', 'stale_policy': 'restart_run', 'scope_changed': 'abort_and_audit', 'suspicious_evidence': 'quarantine_and_escalate',
@@ -131,7 +131,7 @@ _RULE_WORDS = re.compile(r'\b(?:never|always|must not|do not|must|only|under no 
 
 
 def lint_prompt(prompt, max_chars=2500, max_rules=12):
-    """10.1 'longer-prompt antipattern': long rule lists in a prompt are not controls. Flag them and move rules to code."""
+    """Long rule lists in a prompt are not controls. Flag them and move rules to code."""
     rules = len(_RULE_WORDS.findall(prompt)); issues = []
     if len(prompt) > max_chars: issues.append('prompt exceeds %d chars; enforce rules in code' % max_chars)
     if rules > max_rules: issues.append('%d rule words; promote hard rules to policy/validators' % rules)

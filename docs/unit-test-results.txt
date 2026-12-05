@@ -177,6 +177,6 @@ test_path_escape_symlink_and_secret_files_denied (test_toolplane.Sandboxing.test
 test_schema_subset (test_toolplane.Validation.test_schema_subset) ... ok
 
 ----------------------------------------------------------------------
-Ran 176 tests in 1.033s
+Ran 176 tests in 1.050s
 
 OK

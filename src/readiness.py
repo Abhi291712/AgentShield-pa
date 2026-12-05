@@ -74,7 +74,7 @@ def post_launch_review(metrics):
     return {'due_after_days': 30, 'questions': q, 'actions_required': metrics.get('incidents', 0) > 0}
 
 
-# ------------------------------------------------------------------ AgentSecOps metrics (20.7)
+# ------------------------------------------------------------------ AgentSecOps metrics
 def agentsecops_metrics(m):
     """m: {detect_minutes:[], contain_minutes:[], tools_pinned:int, tools:int, releases_gated:int, releases:int, attack_bypass_rate:float}."""
     pct = lambda a, b: (a / b if b else 0.0)
@@ -115,7 +115,7 @@ def evaluate_readiness(manifest):
 
 
 def defend_no_go(report):
-    """21.10: turn failures into the specific, evidence-based reasons a reviewer can present, critical areas first."""
+    """turn failures into the specific, evidence-based reasons a reviewer can present, critical areas first."""
     fails = sorted((r for r in report['results'] if not r['ok']), key=lambda r: (r['critical'] is None, r['section']))
     return ['%s%s: %s' % ('[CRITICAL] ' if r['critical'] else '', r['section'], r['desc']) for r in fails]
 

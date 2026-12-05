@@ -67,7 +67,7 @@ class Registry:
     def __init__(self):
         self.servers, self.tools, self.pins = {}, {}, {}
 
-    # connector lifecycle (5.6)
+    # connector lifecycle
     def add_server(self, name, transport, publisher, cert_sha256=None):
         if transport not in ('local', 'remote') or name in self.servers: raise Invalid('bad server')
         if transport == 'remote' and not cert_sha256: raise Invalid('remote servers need a pinned certificate fingerprint')
@@ -116,7 +116,7 @@ class SupplyChain:
 
 
 def should_use_mcp(shared_by_many_clients, third_party_tools, needs_dynamic_discovery, single_internal_service):
-    """5.7: MCP is a distribution/interoperability layer. If one internal service calls one internal API, a typed function is simpler and safer."""
+    """MCP is a distribution/interoperability layer. If one internal service calls one internal API, a typed function is simpler and safer."""
     if single_internal_service and not shared_by_many_clients and not third_party_tools: return ('direct_function', 'No interoperability need; skip the extra trust boundary.')
     if third_party_tools and not needs_dynamic_discovery: return ('mcp_pinned', 'Use MCP with pinned manifests and no runtime discovery.')
     return ('mcp', 'Use MCP behind the dispatcher; treat every server as untrusted until reviewed.')

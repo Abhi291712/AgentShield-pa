@@ -181,7 +181,7 @@ class AgentContract:
 
 
 def pii_outside_vpn_policy():
-    """Worked scenario (18.7): a PII tool is callable only on the corporate network, by the owning tenant."""
+    """Worked scenario: a PII tool is callable only on the corporate network, by the owning tenant."""
     return PolicySet([
         {'id': 'allow-assigned-reads', 'effect': 'permit', 'owner': 'secops', 'description': 'Tenant-matched tool calls',
          'actions': ['tool:call'], 'when': {'eq_path': ['principal.tenant', 'resource.tenant']}},

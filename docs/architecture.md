@@ -1,5 +1,5 @@
 # AgentShield reference architecture (v0.3)
-Synthetic healthcare payer sandbox. Maps the guide's seven layers to code. "Implemented" means unit-tested offline; nothing here is verified on AWS.
+Synthetic healthcare payer sandbox. Maps the seven layers of the system to code. "Implemented" means unit-tested offline; nothing here is verified on AWS.
 
 ```mermaid
 flowchart TB

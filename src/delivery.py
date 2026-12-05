@@ -3,7 +3,7 @@ repo-context filtering, ADRs, release gate, and delivery metrics. Build-time hal
 import ast, fnmatch, re, statistics
 from core import Denied, Invalid
 
-# ------------------------------------------------------------------ secrets (15.1)
+# ------------------------------------------------------------------ secrets
 _SECRETS = [('aws_access_key', re.compile(r'\b(?:AKIA|ASIA)[0-9A-Z]{16}\b')), ('private_key', re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')),
             ('jwt', re.compile(r'\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}')),
             ('generic_secret', re.compile(r'''(?i)\b(?:api[_-]?key|secret|passwd|password|token)\b\s*[:=]\s*['"][^'"\s]{12,}['"]'''))]
@@ -19,7 +19,7 @@ def scan_secrets(files):
     return out
 
 
-SECRET_MANAGEMENT = {  # 15.1.1-15.1.4 as testable rules
+SECRET_MANAGEMENT = {  # testable rules
     'no_secrets_in_repo': lambda f: not scan_secrets(f['files']),
     'env_files_ignored': lambda f: '.env' in f.get('gitignore', ''),
     'rotation_days_max_90': lambda f: f.get('rotation_days', 999) <= 90,
@@ -30,7 +30,7 @@ SECRET_MANAGEMENT = {  # 15.1.1-15.1.4 as testable rules
 def check_secret_management(facts): return [k for k, fn in SECRET_MANAGEMENT.items() if not fn(facts)]
 
 
-# ------------------------------------------------------------------ vulnerable patterns (15.3)
+# ------------------------------------------------------------------ vulnerable patterns
 def scan_python(source, path='<src>'):
     """AST-based; catches patterns AI assistants frequently emit."""
     try: tree = ast.parse(source)
@@ -48,7 +48,7 @@ def scan_python(source, path='<src>'):
     return out
 
 
-# ------------------------------------------------------------------ dependencies (15.2)
+# ------------------------------------------------------------------ dependencies
 _REQ = re.compile(r'^([A-Za-z0-9_.\-]+)==([0-9][^\s;#]*)')
 
 
@@ -64,7 +64,7 @@ def check_requirements(text, allowed=None):
     return problems
 
 
-# ------------------------------------------------------------------ agent change boundary (14.x, 15.4-15.6)
+# ------------------------------------------------------------------ agent change boundary
 PROTECTED = ['.github/workflows/*', 'template.yaml', 'src/policies/*', 'src/policy.py', 'src/identity.py', 'requirements*.txt', '*.tf', 'iam/*', 'CODEOWNERS']
 CONTEXT_DENY = ['.env', '*.pem', '*id_rsa*', '*.key', '.aws/*', 'secrets/*', '*.tfstate']
 
@@ -73,7 +73,7 @@ def context_allowed(path): return not any(fnmatch.fnmatch(path, p) or fnmatch.fn
 
 
 def plan_check(plan, max_files=8, max_lines=400):
-    """Task planning (14.3): an agent change plan must be small, enumerated, and exclude protected paths unless flagged."""
+    """Task planning: an agent change plan must be small, enumerated, and exclude protected paths unless flagged."""
     issues = []
     if len(plan['files']) > max_files: issues.append('too many files')
     if plan.get('lines', 0) > max_lines: issues.append('too many lines')
@@ -96,7 +96,7 @@ def review_decision(change, approvals):
 
 
 def test_adequacy(tests_source):
-    """14.5: generated tests can be a blind spot. Require negative assertions, not only happy paths."""
+    """generated tests can be a blind spot. Require negative assertions, not only happy paths."""
     tree = ast.parse(tests_source)
     raises = sum(1 for n in ast.walk(tree) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith(('assertRaises', 'raises')))
     tests = sum(1 for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('test'))
@@ -139,7 +139,7 @@ def standard_gate():
     return g
 
 
-# ------------------------------------------------------------------ metrics (14.7, 16.5)
+# ------------------------------------------------------------------ metrics
 def delivery_metrics(changes):
     """changes: [{lead_hours, passed_gates: bool, failed_in_prod: bool, escaped_vuln: bool, reviewed: bool}].
     'Productivity' counts only changes that passed gates and were reviewed, so speed cannot be gamed by skipping controls."""
@@ -150,7 +150,7 @@ def delivery_metrics(changes):
             'review_coverage': sum(c['reviewed'] for c in changes) / n}
 
 
-# ------------------------------------------------------------------ vibe-to-secure hardening (16.7), remediation (20.5)
+# ------------------------------------------------------------------ vibe-to-secure hardening, remediation
 HARDENING_STEPS = ['inventory_ai_generated_code', 'add_tests_with_negative_cases', 'pin_dependencies', 'remove_secrets_to_vault', 'add_authz_at_resource_layer',
                    'add_input_validation', 'add_audit_logging', 'add_ci_gate', 'threat_model', 'security_review']
 
@@ -163,6 +163,6 @@ HUMAN_ONLY = {'authorization_logic', 'policy_change', 'data_flow_change', 'iam_c
 
 
 def remediation_mode(finding_type):
-    """20.5: auto-remediate only mechanical, verifiable fixes, and still through the normal review gate; never authz/IAM/policy."""
+    """auto-remediate only mechanical, verifiable fixes, and still through the normal review gate; never authz/IAM/policy."""
     if finding_type in HUMAN_ONLY: return 'human_only'
     return 'auto_pr_with_review' if finding_type in AUTO_FIX else 'human_triage'

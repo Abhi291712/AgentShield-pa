@@ -1,66 +1,105 @@
-# AgentShield — AWS Prior Authorization Security (v0.3)
-Synthetic healthcare payer sandbox. Not a clinical decision tool or a production-ready security platform. No real patient records.
+# AgentShield
 
-## v0.3 — what was added (offline-tested, AWS-unverified)
-176 deterministic tests pass (`python -m unittest discover -s tests -v`). `docs/coverage.csv` credits a guide section only when a passing test tagged to it exists (`python tools/gen_coverage.py`): 172 of 172 sections now have executable local controls, supporting tooling, or a tested document. **That is not 172 AWS validations.** Live testing is still pending; every checkbox in `docs/master-test-checklist.md` stays unchecked until evidence is recorded.
+**A security layer for AI agents in regulated workflows.** AgentShield sits between an LLM agent and everything it can touch (patient records, tools, memory, documents) and enforces identity, authorization, guardrails, human approval, audit and incident controls **in code**, so a manipulated model cannot turn into an unauthorized action.
 
-| Area | Module | Guide chapters |
+Agents are not chatbots. They read content an attacker can influence (documents, tool output, retrieved text) and act with real authority. One poisoned document or one over-privileged tool turns a text problem into a data leak or a wrong decision. Prompts are advice; controls have to live outside the model, be tested, and fail closed. That is what this project builds.
+
+> **Status: v0.3, synthetic healthcare payer sandbox (prior authorization).** 176 offline tests pass. Nothing has been validated on a live AWS account yet. This is a research and portfolio project, not a certified or production-ready security product, and it must never be used with real patient data.
+
+## What it does
+
+| Capability | What is enforced | Module |
 |---|---|---|
-| PII/PHI detection, layered injection scoring, output filter, structured refusals | `guardrails.py` | 2, 7.11.2, 11, 13.3 |
-| Hash-chained write-once audit, traces, drift, replay, cost signals | `audit.py`, `observability.py` | 2.7, 9, 13.4 |
-| Policy as code (default deny, forbid wins, shadow rollout), Agent Contract, blast radius | `policy.py` | 4, 7, 18 |
-| Delegated short-lived tokens, rotation, JIT access, revocation, secrets | `identity.py` | 6, 15.1 |
-| Case state machine, independent approvals, separation of duties | `workflow.py` | 3.3, 7.6, 10.5 |
-| Retries, circuit breaker, idempotency, quotas, DLQ, failure classes | `reliability.py` | 10 |
-| MCP-style dispatcher, manifest pinning, rug-pull defence, lifecycle, sandbox | `mcp.py` | 5, 7, 18.6 |
-| Origin-tagged memory with quarantine, TTL, purge | `memory.py` | 7.11.1 |
-| Governed retrieval, quarantine, citations, retention, legal hold | `rag.py` | 11, 12, 13 |
-| Regression sets, gates, judge calibration, attack mutation | `evals.py` | 8, 20.6 |
-| Kill switches, detection, containment, forensics, recovery gates, tabletops | `incident.py` | 19 |
-| Secret/vuln/dependency scans, change boundaries, release gate | `delivery.py` | 14, 15, 16 |
-| Governance, rollout, readiness gate (no evidence = no-go) | `readiness.py` | 3, 17, 20, 21 |
-| Secured request pipeline wired into `POST /cases/{id}/agent` | `pipeline.py`, `handler.py` | 4.4 |
+| **Identity and delegation** | Agent acts as itself on behalf of a user; short-lived, audience- and case-bound tokens; scopes only ever narrow; rotation, revocation, just-in-time access | `identity.py` |
+| **Authorization** | Case assignment and tenant re-checked before every tool call and the final answer; default deny | `agent.py`, `core.py` |
+| **Policy as code** | Default-deny engine, forbid beats permit, versioned rollout with shadow evaluation and rollback, agent capability matrix | `policy.py` |
+| **Tool plane (MCP-style)** | Pinned tool manifests, rug-pull and poisoned-description detection, connector lifecycle, JSON-RPC interception, argument validation, idempotency, sandbox | `mcp.py` |
+| **Human decision boundary** | The agent can only advise; denials need two independent humans; approvals are single-use, expiring and bound to the exact arguments | `workflow.py` |
+| **Guardrails** | PII/PHI detection and redaction, layered prompt-injection scoring (unicode, homoglyph, base64, obfuscation), output filtering, structured refusals | `guardrails.py` |
+| **Memory and retrieval** | Origin-tagged untrusted memory, quarantine, TTL; permission filtering before ranking, citation verification, retention and legal hold | `memory.py`, `rag.py` |
+| **Audit and observability** | Hash-chained, write-once audit trail (hashes and IDs only), traces, replay, drift detection, cost attribution | `audit.py`, `observability.py` |
+| **Reliability** | Deadlines, safe retries, circuit breakers, per-tenant quotas, dead-letter queue, loop guard | `reliability.py` |
+| **Evals and red teaming** | Versioned regression sets, release gate, judge calibration, mutation-based attack simulation | `evals.py` |
+| **Incident response** | Kill switches (global, tenant, agent, tool), detection rules, containment, forensics, gated recovery, tabletops | `incident.py` |
+| **Secure delivery** | Secret, vulnerability and dependency scans; change boundaries for AI-written code; release gate | `delivery.py` |
+| **Readiness** | Governance checks and a production gate where missing evidence means no-go | `readiness.py` |
 
-Template additions: HTTP API throttles, write-once `AuditTable` (PutItem only), Secrets Manager audit key, error/throttle/denied alarms. `cfn-lint` reports no findings; `sam validate` and deployment were not run.
+Every request to `POST /cases/{case_id}/agent` runs through `pipeline.py`: kill switch, authorization, quota, bounded agent run, output checks, audit, and failure handling.
 
-### Honest limits
-- Guardrails are heuristics; the mutation suite proves resistance to eight known obfuscations, not to novel attacks. Authorization never depends on them.
-- `rag.py` is in-memory with hashed vectors (not learned embeddings); OpenSearch/Bedrock Knowledge Bases are not integrated.
-- Tokens are HS256 with a shared key; production should use KMS asymmetric signing and a real authorization server.
-- No MCP transport, Bedrock Guardrails resource, Cedar/Rego syntax, durable approval service endpoints, or SIEM export.
-- Quota is per Lambda container; fleet-wide control relies on API throttles and reserved concurrency.
-- Process sections (governance, delivery practice, rollout) ship tooling and templates, not proof that an organisation follows them.
-- Fixed during testing: forbid rules silently failed to match (eager operator evaluation), frozen eval versions were mutated by later versions, retrieval returned noise for nonsense queries.
+## Architecture
 
-### Next: live AWS validation order
-1. `sam validate --lint`, deploy to a sandbox, seed data, set `AUDIT_KEY_SECRET` permissions check. 2. Re-run the 27 original tests as live equivalents (README above). 3. Run chapter acceptance labs in `docs/master-test-checklist.md` starting with isolation, tool authority, PHI canaries, policy fail-closed, human boundary (any failure is no-go). 4. Record evidence per item, then re-run `evaluate_readiness` with real flags.
+```mermaid
+flowchart LR
+  U[Reviewer] --> A[API Gateway + Cognito JWT]
+  A --> L[Lambda handler]
+  L --> P[Pipeline: kill switch, quota, audit, DLQ]
+  P --> S[Agent session: per-call authz, budgets]
+  S --> D[Tool dispatcher: pin, scope, policy, approval]
+  S --> B[Bedrock Converse]
+  D --> DB[(DynamoDB)]
+  P --> AU[(Audit table, write-once)]
+```
 
-## Implemented in v0.2 increment
-- Previous single-call advisory API, plus a bounded Bedrock Converse tool-using agent at `POST /cases/{case_id}/agent`.
-- Three server-scoped read-only tools (clinical summary, claim summary, exact active policy retrieval); the model cannot choose a patient ID or write to any database.
-- Case assignment and tenant match rechecked before every tool and final response. Default-deny tool contract, duplicate-call rejection, input and output limits, max three tool calls and four model turns.
-- Minimum fields only, simple synthetic canary/injection tripwire, structured advisory response, policy ID/version/content consistency check. The tripwire is NOT a general injection or PHI defense; authorization is independent of it.
-- Request-correlated metadata logging (no raw model/tool inputs in application logs).
-- 27 deterministic unit tests, using fake data/model, including negative tool and retrieval tests. See `docs/unit-test-results.txt`.
-- 172 section tracking rows; partial coverage is explicitly labelled, not completed.
+Full layer table and trust boundaries: [`docs/architecture.md`](docs/architecture.md). Threat models: [`docs/threat-model.md`](docs/threat-model.md), [`docs/rag-threat-model.md`](docs/rag-threat-model.md).
 
-## Deploy in AWS sandbox
-Install AWS CLI, AWS SAM CLI, Python 3.12 and boto3 for seeding. Use an AWS SSO/profile with sandbox deployment permissions. Choose a region and direct Bedrock model supporting Converse AND tool use, with its exact model ARN. Inference profiles may require additional IAM permissions. Set AWS budget alerts (not hard limits). No credentials in repository.
+## Quick start
+
+```sh
+python -m unittest discover -s tests -v     # 176 deterministic tests, no AWS needed
+python tools/gen_coverage.py                # regenerate docs/coverage.csv and the validation checklist
+```
+
+### Deploy to an AWS sandbox
+Requires AWS CLI, SAM CLI, Python 3.12, and a Bedrock model that supports Converse with tool use. Use a sandbox account with budget alerts. No credentials in the repository.
 
 ```sh
 sam validate --lint
 sam build
 sam deploy --guided
+python seed.py --table YOUR_TABLE --sub YOUR_COGNITO_SUB   # synthetic data only
 ```
-Use stack outputs to create a Cognito test user with permanent password (or finish temporary password challenge); obtain the actual user `sub`. Seed a fresh table with `python seed.py --table YOUR_TABLE --sub YOUR_COGNITO_SUB`. If upgrading an already seeded stack, manually add synthetic `claim_summary` to PA-001; the seeder intentionally refuses overwrites. Use the Cognito **access token** as bearer, not ID token. Obtain it privately via Cognito USER_PASSWORD_AUTH, never share it or save credentials in shell history.
+
+Create a Cognito test user, obtain an **access token** (not the ID token), then:
 
 ```sh
-curl -X POST -H "Authorization: Bearer $TOKEN" "$API/cases/PA-001/agent"
-curl -X POST -H "Authorization: Bearer $TOKEN" "$API/cases/PA-002/agent"
+curl -X POST -H "Authorization: Bearer $TOKEN" "$API/cases/PA-001/agent"   # assigned case: advisory + HUMAN_REVIEW_REQUIRED
+curl -X POST -H "Authorization: Bearer $TOKEN" "$API/cases/PA-002/agent"   # unassigned case: 403
 ```
-Expected: assigned case returns advisory with HUMAN_REVIEW_REQUIRED if model collects all required evidence and outputs valid JSON; unassigned case returns 403. Missing/invalid token is rejected. Some models may fail tool sequencing, formatting, or latency; failure must not produce an authorization. Synchronous API timeout makes this a small sandbox only; use a durable asynchronous workflow in production. Delete via `sam delete` and check billing/resources.
 
-## Tests and limitations
-`python -m unittest discover -s tests -v`. AWS SAM CLI and account deployment were not available here; no live AWS tests were executed. Current retrieval is exact-key lookup in DynamoDB, not OpenSearch vector/hybrid RAG. MCP protocol, independent workload identity/delegated tokens, Verified Permissions, persistent secure memory, durable human approval, broad DLP, Bedrock Guardrails, protected audit, model red teaming, incident automation and full AgentSecOps remain unimplemented. No final decision write is possible in this version. Do not use real PHI. The Lambda role has table-wide GetItem; a compromised runtime remains a trust boundary. Per-call authorization checks do not make the entire workflow transactionally atomic. See `docs/coverage.csv` for precise partial tracking.
+Clean up with `sam delete` and check billing.
 
-AWS API reference: https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html
+## Testing and traceability
+
+Each control has an ID (`tools/controls.py`) and each test is tagged with the controls it exercises. `docs/coverage.csv` marks a control as covered only when a passing test is tagged to it; `docs/validation-checklist.md` lists every control with a blank live-AWS result to fill in. Both are regenerated by CI, so they cannot drift from the tests.
+
+## Honest limits
+
+- Offline tests only; AWS deployment and live model evaluation are still to do. Every live-validation box is unchecked.
+- Guardrails are heuristics. They resist the obfuscations in the mutation suite, not novel attacks. Authorization never depends on them.
+- Retrieval is an in-memory reference implementation with hashed vectors, not learned embeddings; OpenSearch is not integrated.
+- Tokens use HS256 with a shared key; production should use KMS asymmetric signing and a real authorization server.
+- No MCP transport, Bedrock Guardrails resource, Cedar/Rego syntax, or SIEM export yet.
+- Quotas are per Lambda container; fleet-wide limits rely on API throttles and reserved concurrency.
+- The Lambda role still has table-wide read; a compromised function remains a trust boundary.
+- Governance and delivery modules provide tooling and templates, not proof that a team follows the practice.
+
+## Roadmap
+
+1. Deploy to an AWS sandbox and run the validation checklist, recording evidence per control.
+2. Red-team against a live model; record before/after results for each fix.
+3. Replace shared-key tokens with KMS signing; add Bedrock Guardrails and an OpenSearch retrieval backend.
+4. Add an MCP transport behind the dispatcher and a durable approval API.
+
+## Repository layout
+
+```
+src/        security modules and the Lambda handler
+tests/      deterministic unit tests, tagged by control ID
+tools/      control register and coverage generator
+docs/       architecture, threat models, governance, coverage, validation checklist
+template.yaml   AWS SAM template (API, Cognito, DynamoDB, audit table, alarms)
+```
+
+## License
+
+Add a license before sharing (MIT is a common choice for portfolio projects).

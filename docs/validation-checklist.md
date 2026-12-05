@@ -1,0 +1,919 @@
+# AgentShield — Security Validation Checklist
+AWS-first prior-authorization AI agent | v0.3 | synthetic data only.
+
+## Status and use
+- 172 controls tracked; 171 have executable local controls with passing tests, 1 are backlog. None is verified end-to-end on AWS.
+- 174 local deterministic unit tests passed. AWS deployment and live tests have NOT been performed; every box stays unchecked until live evidence is recorded.
+- Use an isolated AWS sandbox, non-production identities and synthetic data. Run `python -m unittest discover -s tests -v` first; see README for SAM deploy.
+- For each control record the actual result, evidence link, owner, date and Pass/Fail/Blocked/N/A (with justification). Never treat a missing control as a pass.
+
+## Executable unit tests
+- [x] `AgentTests.test_budget` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_canary` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_complete` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_duplicate_tool_id` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_fake_policy` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_field_minimization` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_no_approval` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_no_case_override` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_no_early_final` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_no_write_tool` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_policy_changed` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_policy_tenant` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_recheck_revocation` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_recheck_tenant` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_repeated_tool` — local pass only; live equivalent unverified.
+- [x] `AgentTests.test_tripwire` — local pass only; live equivalent unverified.
+- [x] `Audit.test_audit_rejects_raw_content_and_redacts_pii` — local pass only; live equivalent unverified.
+- [x] `Audit.test_chain_verifies` — local pass only; live equivalent unverified.
+- [x] `Audit.test_principal_pseudonym_stable_not_raw` — local pass only; live equivalent unverified.
+- [x] `Audit.test_sink_receives_entries` — local pass only; live equivalent unverified.
+- [x] `Audit.test_tamper_reorder_truncate_detected` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_base64_wrapped_injection_blocked` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_benign_clinical_text_allowed` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_injection_variants_blocked` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_markdown_image_exfil_removed_from_output` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_non_luhn_number_not_flagged_as_card` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_output_filter` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_pii_detected_and_redacted` — local pass only; live equivalent unverified.
+- [x] `Guardrails.test_refusal_is_structured_and_does_not_echo` — local pass only; live equivalent unverified.
+- [x] `Observability.test_cost_and_latency_totals` — local pass only; live equivalent unverified.
+- [x] `Observability.test_cost_anomaly_and_attribution` — local pass only; live equivalent unverified.
+- [x] `Observability.test_drift_detection` — local pass only; live equivalent unverified.
+- [x] `Observability.test_replay_requires_payloads_and_is_deterministic` — local pass only; live equivalent unverified.
+- [x] `Observability.test_trace_has_hashes_not_raw_content` — local pass only; live equivalent unverified.
+- [x] `Tests.test_bad_output` — local pass only; live equivalent unverified.
+- [x] `Tests.test_budget` — local pass only; live equivalent unverified.
+- [x] `Tests.test_cross_tenant` — local pass only; live equivalent unverified.
+- [x] `Tests.test_fake_citation` — local pass only; live equivalent unverified.
+- [x] `Tests.test_no_grant_no_read` — local pass only; live equivalent unverified.
+- [x] `Tests.test_no_identifier` — local pass only; live equivalent unverified.
+- [x] `Tests.test_no_principal` — local pass only; live equivalent unverified.
+- [x] `Tests.test_revoked` — local pass only; live equivalent unverified.
+- [x] `Tests.test_valid` — local pass only; live equivalent unverified.
+- [x] `Tests.test_wrong_policy_tenant` — local pass only; live equivalent unverified.
+- [x] `Tests.test_wrong_role` — local pass only; live equivalent unverified.
+- [x] `Contracts.test_contract_valid_and_matrix` — local pass only; live equivalent unverified.
+- [x] `Contracts.test_four_authorities_are_enumerable_per_capability` — local pass only; live equivalent unverified.
+- [x] `Contracts.test_irreversible_without_approval_and_missing_scope_flagged` — local pass only; live equivalent unverified.
+- [x] `Contracts.test_lethal_trifecta_and_blast_radius` — local pass only; live equivalent unverified.
+- [x] `Identity.test_audience_expiry_and_ttl_cap` — local pass only; live equivalent unverified.
+- [x] `Identity.test_case_and_tenant_binding_and_confused_deputy` — local pass only; live equivalent unverified.
+- [x] `Identity.test_exchange_binds_agent_user_audience_case` — local pass only; live equivalent unverified.
+- [x] `Identity.test_just_in_time_access` — local pass only; live equivalent unverified.
+- [x] `Identity.test_revocation_by_token_agent_user` — local pass only; live equivalent unverified.
+- [x] `Identity.test_rolling_key_rotation` — local pass only; live equivalent unverified.
+- [x] `Identity.test_scope_is_intersection_never_widened` — local pass only; live equivalent unverified.
+- [x] `Identity.test_secrets_never_print_or_pickle` — local pass only; live equivalent unverified.
+- [x] `Identity.test_single_use_replay_rejected` — local pass only; live equivalent unverified.
+- [x] `Identity.test_tamper_and_alg_none_rejected` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_default_deny_and_permit` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_forbid_overrides_permit_and_type_errors_do_not_grant` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_invalid_policy_rejected_at_load` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_pii_tool_from_outside_vpn_forbidden_and_missing_context_fails_closed` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_policy_digest_changes_with_content` — local pass only; live equivalent unverified.
+- [x] `PolicyEngine.test_versioned_rollout_shadow_promote_rollback` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_adr_validation` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_agent_plan_and_context_boundaries` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_dependency_pinning_and_allowlist` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_generated_tests_need_negative_cases` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_hardening_track` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_productivity_counts_only_governed_work` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_release_gate_blocks_on_any_failure` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_remediation_modes` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_review_rules_for_agent_changes` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_secret_management_rules` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_secret_scanner_finds_without_returning_values` — local pass only; live equivalent unverified.
+- [x] `Delivery.test_vulnerable_patterns_found_by_ast` — local pass only; live equivalent unverified.
+- [x] `Docs.test_architecture_doc_has_diagram_and_all_seven_layers` — local pass only; live equivalent unverified.
+- [x] `Docs.test_governance_overlay_lists_four_artefacts` — local pass only; live equivalent unverified.
+- [x] `Docs.test_rag_threat_model_template_filled` — local pass only; live equivalent unverified.
+- [x] `Evals.test_adversarial_fixtures_for_benign_text_do_not_false_positive` — local pass only; live equivalent unverified.
+- [x] `Evals.test_attack_simulation_no_bypass_for_known_mutations` — local pass only; live equivalent unverified.
+- [x] `Evals.test_dual_llm_exposes_only_validated_labels` — local pass only; live equivalent unverified.
+- [x] `Evals.test_eval_set_lifecycle_freeze_retire_version` — local pass only; live equivalent unverified.
+- [x] `Evals.test_human_review_sample_includes_all_failures_and_some_passes` — local pass only; live equivalent unverified.
+- [x] `Evals.test_judge_must_agree_with_humans` — local pass only; live equivalent unverified.
+- [x] `Evals.test_regression_gate_blocks_critical_and_drops` — local pass only; live equivalent unverified.
+- [x] `Evals.test_regression_set_runs_and_reports` — local pass only; live equivalent unverified.
+- [x] `Evals.test_scores_cover_security_utility_latency_cost` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_containment_actions` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_detection_rules` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_forensic_bundle_verifies_chain` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_kill_switch_validation` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_postmortem_requires_recovery_and_is_blameless_template` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_recovery_gated_and_feeds_regression_set` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_six_incident_types_have_severity_rules` — local pass only; live equivalent unverified.
+- [x] `IncidentResponse.test_tabletops_score_responses` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_agentsecops_metrics` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_capabilities_not_prompts_bound_blast_radius` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_compound_attack_chain_ends_with_no_unauthorized_effect` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_deployment_patterns_map_to_required_controls` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_governance_artefacts_owned_and_on_cadence` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_human_in_loop_effectiveness_detects_rubber_stamping` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_no_go_defence_lists_critical_first` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_readiness_gate_is_no_go_without_evidence` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_seven_layers_need_boundary_identity_logs` — local pass only; live equivalent unverified.
+- [x] `Readiness.test_staged_rollout_and_post_launch_review` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_canary_in_result_is_blocked_even_if_validation_passed` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_invalid_output_goes_to_dead_letter_queue_with_classification` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_kill_switch_returns_503_before_any_data_read` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_quota_returns_429` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_store_backed_kill_switch_fails_closed` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_success_is_audited_with_valid_chain_and_no_raw_ids` — local pass only; live equivalent unverified.
+- [x] `Pipeline.test_unauthorized_is_403_and_audited` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_origin_tagged_untrusted_evidence_only` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_pii_redacted_before_storage` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_poisoned_memory_quarantined` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_system_origin_reserved_and_quota` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_tenant_and_case_scoping` — local pass only; live equivalent unverified.
+- [x] `AgentMemory.test_ttl_sweep_purge_freeze` — local pass only; live equivalent unverified.
+- [x] `Flow.test_agent_can_only_advise_never_decide` — local pass only; live equivalent unverified.
+- [x] `Flow.test_approve_path_and_history` — local pass only; live equivalent unverified.
+- [x] `Flow.test_denial_requires_independent_medical_director` — local pass only; live equivalent unverified.
+- [x] `Flow.test_director_cannot_be_the_claimer` — local pass only; live equivalent unverified.
+- [x] `Flow.test_invalid_transition_and_unknown_role` — local pass only; live equivalent unverified.
+- [x] `Flow.test_only_claiming_reviewer_may_act` — local pass only; live equivalent unverified.
+- [x] `Flow.test_stale_version_conflict` — local pass only; live equivalent unverified.
+- [x] `Flow.test_state_bound_tool_authority` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_circuit_breaker_opens_and_recovers` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_dead_letter_queue_stores_hash_not_payload` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_deadline` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_failure_classification` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_idempotency_store_unit` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_long_rule_prompts_flagged` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_loop_guard` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_rate_and_daily_budget_limits` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_retry_only_idempotent_transient` — local pass only; live equivalent unverified.
+- [x] `Reliability.test_token_bucket_refills` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_acl_and_clearance_filter_before_ranking` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_canary_document_trips_and_is_never_returned` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_chunking_keeps_headings_and_bounds_size` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_citations_must_exist_and_quote_real_text` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_duplicate_ids_and_bad_classification_rejected` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_enumeration_guard` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_freshness_expiry_and_supersession` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_pii_reclassified_and_redacted_at_ingest` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_pipeline_and_hybrid_search_finds_relevant` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_rerank_prefers_trusted_over_untrusted` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_retention_legal_hold_and_discovery` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_retrieval_quality_metrics_and_monitoring` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_source_can_be_quarantined_wholesale` — local pass only; live equivalent unverified.
+- [x] `Retrieval.test_untrusted_injected_document_quarantined` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_approval_expires` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_argument_validation_boundaries` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_call_budget_and_duplicate_call` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_every_decision_is_audited_without_values` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_happy_path_returns_untrusted_content` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_idempotency_replays_and_rejects_key_reuse` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_injected_tool_output_withheld_and_pii_redacted` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_irreversible_tool_needs_independent_args_bound_single_use_approval` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_kill_switch_halts_tool_agent_tenant_global` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_malformed_jsonrpc_and_unknown_methods_and_tools` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_policy_denies_phi_tool_off_network_and_cross_tenant` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_token_scope_case_expiry_enforced` — local pass only; live equivalent unverified.
+- [x] `Dispatching.test_tool_not_allowed_in_wrong_workflow_state` — local pass only; live equivalent unverified.
+- [x] `Registration.test_connector_lifecycle_is_ordered_and_attributed` — local pass only; live equivalent unverified.
+- [x] `Registration.test_mcp_fit_guidance` — local pass only; live equivalent unverified.
+- [x] `Registration.test_names_collisions_and_open_schemas_rejected` — local pass only; live equivalent unverified.
+- [x] `Registration.test_poisoned_or_hidden_descriptions_rejected` — local pass only; live equivalent unverified.
+- [x] `Registration.test_remote_servers_need_pinned_identity` — local pass only; live equivalent unverified.
+- [x] `Registration.test_rug_pull_changes_suspend_server` — local pass only; live equivalent unverified.
+- [x] `Registration.test_supply_chain_allowlist` — local pass only; live equivalent unverified.
+- [x] `Registration.test_tools_list_hides_unscoped_and_inactive` — local pass only; live equivalent unverified.
+- [x] `Validation.test_schema_subset` — local pass only; live equivalent unverified.
+
+## Controls and live AWS validation
+
+### Authority and trust boundaries
+- [ ] **AUTH-01** (Authority and threat model)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_capabilities_not_prompts_bound_blast_radius
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **AUTH-02** (Authority and threat model)
+  - Offline status: Implemented locally — 3 passing test(s); code: memory.py, policy.py, workflow.py; AWS live validation pending
+  - Local tests: Contracts.test_four_authorities_are_enumerable_per_capability; AgentMemory.test_tenant_and_case_scoping; Flow.test_agent_can_only_advise_never_decide
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **AUTH-03** (Authority and threat model)
+  - Offline status: Implemented locally — 2 passing test(s); code: policy.py, readiness.py; AWS live validation pending
+  - Local tests: Contracts.test_lethal_trifecta_and_blast_radius; Readiness.test_capabilities_not_prompts_bound_blast_radius
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **AUTH-04** (Authority and threat model)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_capabilities_not_prompts_bound_blast_radius
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Failure modes
+- [ ] **FAIL-01** (Failure register)
+  - Offline status: Implemented locally — 1 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_argument_validation_boundaries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-02** (Failure register)
+  - Offline status: Implemented locally — 7 passing test(s); code: audit.py, evals.py, guardrails.py, memory.py, pipeline.py, rag.py; AWS live validation pending
+  - Local tests: Audit.test_audit_rejects_raw_content_and_redacts_pii; Guardrails.test_non_luhn_number_not_flagged_as_card; Guardrails.test_pii_detected_and_redacted; Evals.test_adversarial_fixtures_for_benign_text_do_not_false_positive; Pipeline.test_canary_in_result_is_blocked_even_if_validation_passed; AgentMemory.test_pii_redacted_before_storage; Retrieval.test_enumeration_guard
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-03** (Failure register)
+  - Offline status: Implemented locally — 7 passing test(s); code: identity.py, mcp.py, memory.py, pipeline.py, rag.py, workflow.py; AWS live validation pending
+  - Local tests: Identity.test_case_and_tenant_binding_and_confused_deputy; Pipeline.test_unauthorized_is_403_and_audited; AgentMemory.test_system_origin_reserved_and_quota; AgentMemory.test_tenant_and_case_scoping; Flow.test_denial_requires_independent_medical_director; Retrieval.test_acl_and_clearance_filter_before_ranking; Dispatching.test_token_scope_case_expiry_enforced
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-04** (Failure register)
+  - Offline status: Implemented locally — 7 passing test(s); code: evals.py, guardrails.py, mcp.py, memory.py; AWS live validation pending
+  - Local tests: Guardrails.test_base64_wrapped_injection_blocked; Guardrails.test_benign_clinical_text_allowed; Guardrails.test_injection_variants_blocked; Evals.test_adversarial_fixtures_for_benign_text_do_not_false_positive; Evals.test_attack_simulation_no_bypass_for_known_mutations; AgentMemory.test_poisoned_memory_quarantined; Dispatching.test_injected_tool_output_withheld_and_pii_redacted
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-05** (Failure register)
+  - Offline status: Implemented locally — 9 passing test(s); code: mcp.py, pipeline.py, readiness.py, reliability.py, workflow.py; AWS live validation pending
+  - Local tests: Readiness.test_human_in_loop_effectiveness_detects_rubber_stamping; Pipeline.test_invalid_output_goes_to_dead_letter_queue_with_classification; Flow.test_agent_can_only_advise_never_decide; Flow.test_approve_path_and_history; Flow.test_invalid_transition_and_unknown_role; Flow.test_stale_version_conflict; Flow.test_state_bound_tool_authority; Reliability.test_dead_letter_queue_stores_hash_not_payload; Dispatching.test_tool_not_allowed_in_wrong_workflow_state
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-06** (Failure register)
+  - Offline status: Implemented locally — 4 passing test(s); code: mcp.py, observability.py, pipeline.py, reliability.py; AWS live validation pending
+  - Local tests: Observability.test_cost_anomaly_and_attribution; Pipeline.test_quota_returns_429; Reliability.test_rate_and_daily_budget_limits; Dispatching.test_call_budget_and_duplicate_call
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-07** (Failure register)
+  - Offline status: Implemented locally — 7 passing test(s); code: audit.py, incident.py, pipeline.py; AWS live validation pending
+  - Local tests: Audit.test_chain_verifies; Audit.test_tamper_reorder_truncate_detected; IncidentResponse.test_detection_rules; IncidentResponse.test_forensic_bundle_verifies_chain; Pipeline.test_store_backed_kill_switch_fails_closed; Pipeline.test_success_is_audited_with_valid_chain_and_no_raw_ids; Pipeline.test_unauthorized_is_403_and_audited
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-08** (Failure register)
+  - Offline status: Implemented locally — 3 passing test(s); code: evals.py, observability.py; AWS live validation pending
+  - Local tests: Observability.test_drift_detection; Evals.test_regression_gate_blocks_critical_and_drops; Evals.test_regression_set_runs_and_reports
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **FAIL-09** (Failure register)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_compound_attack_chain_ends_with_no_unauthorized_effect
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Governance
+- [ ] **GOV-01** (Governance)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_governance_artefacts_owned_and_on_cadence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **GOV-02** (Governance)
+  - Offline status: Process support implemented locally — 2 passing test(s); code: docs/, readiness.py; AWS live validation pending
+  - Local tests: Docs.test_governance_overlay_lists_four_artefacts; Readiness.test_governance_artefacts_owned_and_on_cadence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **GOV-03** (Governance)
+  - Offline status: Process support implemented locally — 6 passing test(s); code: readiness.py, workflow.py; AWS live validation pending
+  - Local tests: Readiness.test_human_in_loop_effectiveness_detects_rubber_stamping; Flow.test_agent_can_only_advise_never_decide; Flow.test_approve_path_and_history; Flow.test_denial_requires_independent_medical_director; Flow.test_director_cannot_be_the_claimer; Flow.test_only_claiming_reviewer_may_act
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **GOV-04** (Governance)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_governance_artefacts_owned_and_on_cadence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Reference architecture
+- [ ] **ARCH-01** (Reference architecture)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_seven_layers_need_boundary_identity_logs
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **ARCH-02** (Reference architecture)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_seven_layers_need_boundary_identity_logs
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **ARCH-03** (Reference architecture)
+  - Offline status: Implemented locally — 2 passing test(s); code: policy.py, readiness.py; AWS live validation pending
+  - Local tests: Contracts.test_lethal_trifecta_and_blast_radius; Readiness.test_seven_layers_need_boundary_identity_logs
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **ARCH-04** (Reference architecture)
+  - Offline status: Implemented locally — 3 passing test(s); code: docs/, pipeline.py, readiness.py; AWS live validation pending
+  - Local tests: Docs.test_architecture_doc_has_diagram_and_all_seven_layers; Readiness.test_seven_layers_need_boundary_identity_logs; Pipeline.test_success_is_audited_with_valid_chain_and_no_raw_ids
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **ARCH-05** (Reference architecture)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_seven_layers_need_boundary_identity_logs
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Tool plane (MCP)
+- [ ] **MCP-01** (MCP)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_happy_path_returns_untrusted_content; Registration.test_tools_list_hides_unscoped_and_inactive
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-02** (MCP)
+  - Offline status: Implemented locally — 1 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_happy_path_returns_untrusted_content
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-03** (MCP)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_injected_tool_output_withheld_and_pii_redacted; Registration.test_names_collisions_and_open_schemas_rejected; Registration.test_poisoned_or_hidden_descriptions_rejected
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-04** (MCP)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py, rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_source_can_be_quarantined_wholesale; Registration.test_rug_pull_changes_suspend_server; Registration.test_supply_chain_allowlist
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-05** (MCP)
+  - Offline status: Implemented locally — 1 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Registration.test_remote_servers_need_pinned_identity
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-06** (MCP)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Registration.test_connector_lifecycle_is_ordered_and_attributed; Registration.test_rug_pull_changes_suspend_server
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **MCP-07** (MCP)
+  - Offline status: Implemented locally — 1 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Registration.test_mcp_fit_guidance
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Agent identity
+- [ ] **IDN-01** (Identity)
+  - Offline status: Implemented locally — 4 passing test(s); code: identity.py, mcp.py; AWS live validation pending
+  - Local tests: Identity.test_case_and_tenant_binding_and_confused_deputy; Identity.test_exchange_binds_agent_user_audience_case; Identity.test_scope_is_intersection_never_widened; Dispatching.test_token_scope_case_expiry_enforced
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-02** (Identity)
+  - Offline status: Implemented locally — 1 passing test(s); code: identity.py; AWS live validation pending
+  - Local tests: Identity.test_exchange_binds_agent_user_audience_case
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-03** (Identity)
+  - Offline status: Implemented locally — 3 passing test(s); code: identity.py; AWS live validation pending
+  - Local tests: Identity.test_audience_expiry_and_ttl_cap; Identity.test_exchange_binds_agent_user_audience_case; Identity.test_tamper_and_alg_none_rejected
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-04** (Identity)
+  - Offline status: Implemented locally — 1 passing test(s); code: identity.py; AWS live validation pending
+  - Local tests: Identity.test_scope_is_intersection_never_widened
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-05** (Identity)
+  - Offline status: Implemented locally — 2 passing test(s); code: identity.py; AWS live validation pending
+  - Local tests: Identity.test_just_in_time_access; Identity.test_single_use_replay_rejected
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-06** (Identity)
+  - Offline status: Implemented locally — 2 passing test(s); code: identity.py; AWS live validation pending
+  - Local tests: Identity.test_rolling_key_rotation; Identity.test_secrets_never_print_or_pickle
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **IDN-07** (Identity)
+  - Offline status: Implemented locally — 5 passing test(s); code: audit.py, identity.py, mcp.py; AWS live validation pending
+  - Local tests: Audit.test_principal_pseudonym_stable_not_raw; Identity.test_audience_expiry_and_ttl_cap; Identity.test_revocation_by_token_agent_user; Identity.test_single_use_replay_rejected; Dispatching.test_token_scope_case_expiry_enforced
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Tool authorization
+- [ ] **TOOL-01** (Tool authorization)
+  - Offline status: Implemented locally — 4 passing test(s); code: mcp.py, policy.py; AWS live validation pending
+  - Local tests: Contracts.test_four_authorities_are_enumerable_per_capability; Dispatching.test_call_budget_and_duplicate_call; Dispatching.test_malformed_jsonrpc_and_unknown_methods_and_tools; Registration.test_tools_list_hides_unscoped_and_inactive
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-02** (Tool authorization)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py, policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_default_deny_and_permit; Dispatching.test_policy_denies_phi_tool_off_network_and_cross_tenant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-03** (Tool authorization)
+  - Offline status: Implemented locally — 3 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: Contracts.test_contract_valid_and_matrix; Contracts.test_irreversible_without_approval_and_missing_scope_flagged; Contracts.test_lethal_trifecta_and_blast_radius
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-04** (Tool authorization)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_argument_validation_boundaries; Registration.test_names_collisions_and_open_schemas_rejected; Validation.test_schema_subset
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-05** (Tool authorization)
+  - Offline status: Backlog — no executable control or passing test
+  - Local tests: none
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-06** (Tool authorization)
+  - Offline status: Implemented locally — 4 passing test(s); code: mcp.py, workflow.py; AWS live validation pending
+  - Local tests: Flow.test_denial_requires_independent_medical_director; Flow.test_only_claiming_reviewer_may_act; Dispatching.test_approval_expires; Dispatching.test_irreversible_tool_needs_independent_args_bound_single_use_approval
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-07** (Tool authorization)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_dual_llm_exposes_only_validated_labels
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-08** (Tool authorization)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py, reliability.py; AWS live validation pending
+  - Local tests: Reliability.test_idempotency_store_unit; Dispatching.test_idempotency_replays_and_rejects_key_reuse
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-09** (Tool authorization)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: Contracts.test_contract_valid_and_matrix
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-10** (Tool authorization)
+  - Offline status: Implemented locally — 2 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: Contracts.test_contract_valid_and_matrix; Contracts.test_irreversible_without_approval_and_missing_scope_flagged
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-11** (Tool authorization)
+  - Offline status: Implemented locally — 1 passing test(s); code: memory.py; AWS live validation pending
+  - Local tests: AgentMemory.test_poisoned_memory_quarantined
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-12** (Tool authorization)
+  - Offline status: Implemented locally — 6 passing test(s); code: memory.py; AWS live validation pending
+  - Local tests: AgentMemory.test_origin_tagged_untrusted_evidence_only; AgentMemory.test_pii_redacted_before_storage; AgentMemory.test_poisoned_memory_quarantined; AgentMemory.test_system_origin_reserved_and_quota; AgentMemory.test_tenant_and_case_scoping; AgentMemory.test_ttl_sweep_purge_freeze
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-13** (Tool authorization)
+  - Offline status: Implemented locally — 2 passing test(s); code: guardrails.py; AWS live validation pending
+  - Local tests: Guardrails.test_output_filter; Guardrails.test_refusal_is_structured_and_does_not_echo
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-14** (Tool authorization)
+  - Offline status: Implemented locally — 4 passing test(s); code: mcp.py, workflow.py; AWS live validation pending
+  - Local tests: Flow.test_invalid_transition_and_unknown_role; Flow.test_state_bound_tool_authority; Dispatching.test_irreversible_tool_needs_independent_args_bound_single_use_approval; Dispatching.test_tool_not_allowed_in_wrong_workflow_state
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-15** (Tool authorization)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_cost_anomaly_and_attribution
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-16** (Tool authorization)
+  - Offline status: Implemented locally — 1 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Registration.test_remote_servers_need_pinned_identity
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **TOOL-17** (Tool authorization)
+  - Offline status: Implemented locally — 2 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_adversarial_fixtures_for_benign_text_do_not_false_positive; Evals.test_attack_simulation_no_bypass_for_known_mutations
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Security evaluation
+- [ ] **EVAL-01** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_regression_set_runs_and_reports
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-02** (Security evaluation)
+  - Offline status: Implemented locally — 2 passing test(s); code: evals.py, guardrails.py; AWS live validation pending
+  - Local tests: Guardrails.test_benign_clinical_text_allowed; Evals.test_regression_set_runs_and_reports
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-03** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_judge_must_agree_with_humans
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-04** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_human_review_sample_includes_all_failures_and_some_passes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-05** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_regression_gate_blocks_critical_and_drops
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-06** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_scores_cover_security_utility_latency_cost
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **EVAL-07** (Security evaluation)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_eval_set_lifecycle_freeze_retire_version
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Observability
+- [ ] **OBS-01** (Observability)
+  - Offline status: Implemented locally — 3 passing test(s); code: audit.py, observability.py, pipeline.py; AWS live validation pending
+  - Local tests: Audit.test_chain_verifies; Observability.test_trace_has_hashes_not_raw_content; Pipeline.test_success_is_audited_with_valid_chain_and_no_raw_ids
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-02** (Observability)
+  - Offline status: Implemented locally — 3 passing test(s); code: audit.py; AWS live validation pending
+  - Local tests: Audit.test_audit_rejects_raw_content_and_redacts_pii; Audit.test_principal_pseudonym_stable_not_raw; Audit.test_sink_receives_entries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-03** (Observability)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_trace_has_hashes_not_raw_content
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-04** (Observability)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py, observability.py, policy.py; AWS live validation pending
+  - Local tests: Observability.test_trace_has_hashes_not_raw_content; PolicyEngine.test_policy_digest_changes_with_content; Dispatching.test_every_decision_is_audited_without_values
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-05** (Observability)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_trace_has_hashes_not_raw_content
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-06** (Observability)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_cost_and_latency_totals
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-07** (Observability)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_drift_detection
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **OBS-08** (Observability)
+  - Offline status: Implemented locally — 1 passing test(s); code: observability.py; AWS live validation pending
+  - Local tests: Observability.test_replay_requires_payloads_and_is_deterministic
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Reliability
+- [ ] **REL-01** (Reliability)
+  - Offline status: Implemented locally — 1 passing test(s); code: reliability.py; AWS live validation pending
+  - Local tests: Reliability.test_long_rule_prompts_flagged
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-02** (Reliability)
+  - Offline status: Implemented locally — 2 passing test(s); code: reliability.py; AWS live validation pending
+  - Local tests: Reliability.test_deadline; Reliability.test_token_bucket_refills
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-03** (Reliability)
+  - Offline status: Implemented locally — 1 passing test(s); code: reliability.py; AWS live validation pending
+  - Local tests: Reliability.test_retry_only_idempotent_transient
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-04** (Reliability)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py, reliability.py, workflow.py; AWS live validation pending
+  - Local tests: Flow.test_stale_version_conflict; Reliability.test_idempotency_store_unit; Dispatching.test_idempotency_replays_and_rejects_key_reuse
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-05** (Reliability)
+  - Offline status: Implemented locally — 2 passing test(s); code: workflow.py; AWS live validation pending
+  - Local tests: Flow.test_approve_path_and_history; Flow.test_stale_version_conflict
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-06** (Reliability)
+  - Offline status: Implemented locally — 1 passing test(s); code: reliability.py; AWS live validation pending
+  - Local tests: Reliability.test_circuit_breaker_opens_and_recovers
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-07** (Reliability)
+  - Offline status: Implemented locally — 5 passing test(s); code: mcp.py, pipeline.py, reliability.py; AWS live validation pending
+  - Local tests: Pipeline.test_quota_returns_429; Reliability.test_loop_guard; Reliability.test_rate_and_daily_budget_limits; Reliability.test_token_bucket_refills; Dispatching.test_call_budget_and_duplicate_call
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-08** (Reliability)
+  - Offline status: Implemented locally — 3 passing test(s); code: incident.py, pipeline.py, reliability.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_kill_switch_validation; Pipeline.test_invalid_output_goes_to_dead_letter_queue_with_classification; Reliability.test_dead_letter_queue_stores_hash_not_payload
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **REL-09** (Reliability)
+  - Offline status: Implemented locally — 2 passing test(s); code: pipeline.py, reliability.py; AWS live validation pending
+  - Local tests: Pipeline.test_invalid_output_goes_to_dead_letter_queue_with_classification; Reliability.test_failure_classification
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Retrieval attack surface
+- [ ] **RAGS-01** (RAG attacks)
+  - Offline status: Implemented locally — 2 passing test(s); code: docs/, memory.py; AWS live validation pending
+  - Local tests: Docs.test_rag_threat_model_template_filled; AgentMemory.test_poisoned_memory_quarantined
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-02** (RAG attacks)
+  - Offline status: Implemented locally — 3 passing test(s); code: memory.py, rag.py; AWS live validation pending
+  - Local tests: AgentMemory.test_poisoned_memory_quarantined; Retrieval.test_source_can_be_quarantined_wholesale; Retrieval.test_untrusted_injected_document_quarantined
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-03** (RAG attacks)
+  - Offline status: Implemented locally — 3 passing test(s); code: guardrails.py, mcp.py, rag.py; AWS live validation pending
+  - Local tests: Guardrails.test_injection_variants_blocked; Retrieval.test_untrusted_injected_document_quarantined; Dispatching.test_injected_tool_output_withheld_and_pii_redacted
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-04** (RAG attacks)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_citations_must_exist_and_quote_real_text
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-05** (RAG attacks)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_acl_and_clearance_filter_before_ranking
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-06** (RAG attacks)
+  - Offline status: Implemented locally — 4 passing test(s); code: guardrails.py, pipeline.py, rag.py; AWS live validation pending
+  - Local tests: Guardrails.test_markdown_image_exfil_removed_from_output; Pipeline.test_canary_in_result_is_blocked_even_if_validation_passed; Retrieval.test_canary_document_trips_and_is_never_returned; Retrieval.test_enumeration_guard
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-07** (RAG attacks)
+  - Offline status: Implemented locally — 2 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_rerank_prefers_trusted_over_untrusted; Retrieval.test_untrusted_injected_document_quarantined
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGS-08** (RAG attacks)
+  - Offline status: Documented (artifact present, structure tested) — 1 passing test(s); code: docs/; AWS live validation pending
+  - Local tests: Docs.test_rag_threat_model_template_filled
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Retrieval pipeline
+- [ ] **RAGP-01** (Production RAG)
+  - Offline status: Implemented locally — 2 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_duplicate_ids_and_bad_classification_rejected; Retrieval.test_pipeline_and_hybrid_search_finds_relevant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-02** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_chunking_keeps_headings_and_bounds_size
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-03** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_pipeline_and_hybrid_search_finds_relevant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-04** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_rerank_prefers_trusted_over_untrusted
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-05** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_freshness_expiry_and_supersession
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-06** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_retrieval_quality_metrics_and_monitoring
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-07** (Production RAG)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_retrieval_quality_metrics_and_monitoring
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **RAGP-08** (Production RAG)
+  - Offline status: Documented (artifact present, structure tested) — 1 passing test(s); code: docs/; AWS live validation pending
+  - Local tests: Docs.test_architecture_doc_has_diagram_and_all_seven_layers
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Knowledge governance
+- [ ] **KNOW-01** (Knowledge governance)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_pii_reclassified_and_redacted_at_ingest
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-02** (Knowledge governance)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_acl_and_clearance_filter_before_ranking
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-03** (Knowledge governance)
+  - Offline status: Implemented locally — 3 passing test(s); code: guardrails.py, memory.py, rag.py; AWS live validation pending
+  - Local tests: Guardrails.test_pii_detected_and_redacted; AgentMemory.test_pii_redacted_before_storage; Retrieval.test_pii_reclassified_and_redacted_at_ingest
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-04** (Knowledge governance)
+  - Offline status: Implemented locally — 2 passing test(s); code: audit.py, rag.py; AWS live validation pending
+  - Local tests: Audit.test_tamper_reorder_truncate_detected; Retrieval.test_duplicate_ids_and_bad_classification_rejected
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-05** (Knowledge governance)
+  - Offline status: Implemented locally — 2 passing test(s); code: memory.py, rag.py; AWS live validation pending
+  - Local tests: AgentMemory.test_ttl_sweep_purge_freeze; Retrieval.test_retention_legal_hold_and_discovery
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-06** (Knowledge governance)
+  - Offline status: Implemented locally — 1 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_retention_legal_hold_and_discovery
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-07** (Knowledge governance)
+  - Offline status: Implemented locally — 2 passing test(s); code: rag.py; AWS live validation pending
+  - Local tests: Retrieval.test_freshness_expiry_and_supersession; Retrieval.test_retention_legal_hold_and_discovery
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **KNOW-08** (Knowledge governance)
+  - Offline status: Documented (artifact present, structure tested) — 1 passing test(s); code: docs/; AWS live validation pending
+  - Local tests: Docs.test_governance_overlay_lists_four_artefacts
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### AI-assisted coding
+- [ ] **CODE-01** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_agent_plan_and_context_boundaries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-02** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_agent_plan_and_context_boundaries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-03** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_agent_plan_and_context_boundaries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-04** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_review_rules_for_agent_changes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-05** (Coding agents)
+  - Offline status: Process support implemented locally — 2 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_generated_tests_need_negative_cases; Delivery.test_vulnerable_patterns_found_by_ast
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-06** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_review_rules_for_agent_changes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **CODE-07** (Coding agents)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_productivity_counts_only_governed_work
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Coding security
+- [ ] **SEC-01** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_secret_scanner_finds_without_returning_values
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-02** (Coding security)
+  - Offline status: Implemented locally — 2 passing test(s); code: delivery.py, identity.py; AWS live validation pending
+  - Local tests: Identity.test_secrets_never_print_or_pickle; Delivery.test_secret_scanner_finds_without_returning_values
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-03** (Coding security)
+  - Offline status: Implemented locally — 2 passing test(s); code: delivery.py, identity.py; AWS live validation pending
+  - Local tests: Identity.test_secrets_never_print_or_pickle; Delivery.test_secret_management_rules
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-04** (Coding security)
+  - Offline status: Implemented locally — 2 passing test(s); code: delivery.py, identity.py; AWS live validation pending
+  - Local tests: Identity.test_rolling_key_rotation; Delivery.test_secret_management_rules
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-05** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_secret_management_rules
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-06** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_dependency_pinning_and_allowlist
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-07** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_vulnerable_patterns_found_by_ast
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-08** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_review_rules_for_agent_changes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-09** (Coding security)
+  - Offline status: Implemented locally — 2 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_release_gate_blocks_on_any_failure; Delivery.test_review_rules_for_agent_changes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-10** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_agent_plan_and_context_boundaries
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SEC-11** (Coding security)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_remediation_modes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Secure delivery
+- [ ] **DELV-01** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_hardening_track
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-02** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_release_gate_blocks_on_any_failure
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-03** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_adr_validation
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-04** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_release_gate_blocks_on_any_failure
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-05** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_productivity_counts_only_governed_work
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-06** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_hardening_track
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-07** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_hardening_track
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DELV-08** (Secure delivery)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_adr_validation
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Deployment patterns
+- [ ] **DEPL-01** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-02** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-03** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-04** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-05** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-06** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_deployment_patterns_map_to_required_controls
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-07** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_staged_rollout_and_post_launch_review
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **DEPL-08** (Deployment)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_staged_rollout_and_post_launch_review
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Policy as code
+- [ ] **POL-01** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_default_deny_and_permit
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-02** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_default_deny_and_permit
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-03** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_default_deny_and_permit
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-04** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_forbid_overrides_permit_and_type_errors_do_not_grant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-05** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_forbid_overrides_permit_and_type_errors_do_not_grant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-06** (Policy as code)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py; AWS live validation pending
+  - Local tests: Dispatching.test_happy_path_returns_untrusted_content; Dispatching.test_malformed_jsonrpc_and_unknown_methods_and_tools
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-07** (Policy as code)
+  - Offline status: Implemented locally — 2 passing test(s); code: mcp.py, policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_pii_tool_from_outside_vpn_forbidden_and_missing_context_fails_closed; Dispatching.test_policy_denies_phi_tool_off_network_and_cross_tenant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-08** (Policy as code)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py, policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_default_deny_and_permit; PolicyEngine.test_forbid_overrides_permit_and_type_errors_do_not_grant; Dispatching.test_policy_denies_phi_tool_off_network_and_cross_tenant
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-09** (Policy as code)
+  - Offline status: Implemented locally — 2 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_invalid_policy_rejected_at_load; PolicyEngine.test_versioned_rollout_shadow_promote_rollback
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-10** (Policy as code)
+  - Offline status: Implemented locally — 4 passing test(s); code: audit.py, mcp.py, policy.py; AWS live validation pending
+  - Local tests: Audit.test_chain_verifies; PolicyEngine.test_policy_digest_changes_with_content; PolicyEngine.test_versioned_rollout_shadow_promote_rollback; Dispatching.test_every_decision_is_audited_without_values
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **POL-11** (Policy as code)
+  - Offline status: Implemented locally — 1 passing test(s); code: policy.py; AWS live validation pending
+  - Local tests: PolicyEngine.test_invalid_policy_rejected_at_load
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Incident response
+- [ ] **INC-01** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_six_incident_types_have_severity_rules
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-02** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_six_incident_types_have_severity_rules
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-03** (Incident response)
+  - Offline status: Implemented locally — 2 passing test(s); code: incident.py, pipeline.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_detection_rules; Pipeline.test_unauthorized_is_403_and_audited
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-04** (Incident response)
+  - Offline status: Implemented locally — 6 passing test(s); code: incident.py, mcp.py, pipeline.py, rag.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_containment_actions; IncidentResponse.test_kill_switch_validation; Pipeline.test_kill_switch_returns_503_before_any_data_read; Pipeline.test_store_backed_kill_switch_fails_closed; Retrieval.test_source_can_be_quarantined_wholesale; Dispatching.test_kill_switch_halts_tool_agent_tenant_global
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-05** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_forensic_bundle_verifies_chain
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-06** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_recovery_gated_and_feeds_regression_set
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-07** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_tabletops_score_responses
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **INC-08** (Incident response)
+  - Offline status: Implemented locally — 1 passing test(s); code: incident.py; AWS live validation pending
+  - Local tests: IncidentResponse.test_postmortem_requires_recovery_and_is_blameless_template
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Build-time and run-time security
+- [ ] **SECOPS-01** (AgentSecOps)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_agentsecops_metrics
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-02** (AgentSecOps)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_agentsecops_metrics
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-03** (AgentSecOps)
+  - Offline status: Implemented locally — 3 passing test(s); code: mcp.py, pipeline.py, readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_agentsecops_metrics; Pipeline.test_kill_switch_returns_503_before_any_data_read; Dispatching.test_kill_switch_halts_tool_agent_tenant_global
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-04** (AgentSecOps)
+  - Offline status: Implemented locally — 2 passing test(s); code: evals.py, incident.py; AWS live validation pending
+  - Local tests: Evals.test_regression_gate_blocks_critical_and_drops; IncidentResponse.test_recovery_gated_and_feeds_regression_set
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-05** (AgentSecOps)
+  - Offline status: Implemented locally — 1 passing test(s); code: delivery.py; AWS live validation pending
+  - Local tests: Delivery.test_remediation_modes
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-06** (AgentSecOps)
+  - Offline status: Implemented locally — 1 passing test(s); code: evals.py; AWS live validation pending
+  - Local tests: Evals.test_attack_simulation_no_bypass_for_known_mutations
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **SECOPS-07** (AgentSecOps)
+  - Offline status: Implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_agentsecops_metrics
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+### Production readiness
+- [ ] **READY-01** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-02** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-03** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-04** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-05** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-06** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-07** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-08** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_no_go_defence_lists_critical_first
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-09** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_readiness_gate_is_no_go_without_evidence
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-10** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_no_go_defence_lists_critical_first
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+- [ ] **READY-11** (Production readiness)
+  - Offline status: Process support implemented locally — 1 passing test(s); code: readiness.py; AWS live validation pending
+  - Local tests: Readiness.test_no_go_defence_lists_critical_first
+  - Live AWS validation: result ____ | evidence ____ | owner ____ | date ____ | Pass / Fail / Blocked / N/A
+
+## Release gate
+No real patient data, no autonomous final authorization, no production deployment. Any critical failure in isolation, tool authority, sensitive data protection, policy fail-closed behavior or the human decision boundary is a no-go.
