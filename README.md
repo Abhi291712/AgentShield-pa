@@ -6,6 +6,17 @@ Agents are not chatbots. They read content an attacker can influence (documents,
 
 > **Status: v0.3, synthetic healthcare payer sandbox (prior authorization).** 176 offline tests pass. Nothing has been validated on a live AWS account yet. This is a research and portfolio project, not a certified or production-ready security product, and it must never be used with real patient data.
 
+## What AgentShield does in practice
+
+AgentShield is a control layer around an AI agent; it is not a new AI model. The example workflow is a reviewer asking an agent to help with a synthetic prior-authorization case:
+
+1. The API checks the caller's identity and whether they are assigned to the case.
+2. The agent receives bounded access to case information. Retrieved data is permission-filtered, and documents and tool output are treated as untrusted input.
+3. Before any tool action, the dispatcher checks the agent's identity, scope, policy, arguments, and any required approval. The model cannot call tools directly.
+4. The response is advice for a human reviewer, not an authorization decision. Requests needing a human decision are returned for review, and actions are recorded in the audit trail.
+
+In short, the project demonstrates how to keep an AI agent's access narrow, require human approval for sensitive actions, and leave an auditable record. The safeguards are implemented and tested offline, but have not been validated in a live AWS environment.
+
 ## What it does
 
 | Capability | What is enforced | Module |
@@ -45,9 +56,22 @@ Full layer table and trust boundaries: [`docs/architecture.md`](docs/architectur
 ## Quick start
 
 ```sh
-python -m unittest discover -s tests -v     # 176 deterministic tests, no AWS needed
-python tools/gen_coverage.py                # regenerate docs/coverage.csv and the validation checklist
+python -m unittest discover -s tests -v
 ```
+
+### Run the CI checks locally
+
+CI uses Python 3.12 and runs these checks:
+
+```sh
+python -m unittest discover -s tests -v
+python -m pip install cfn-lint==1.61.0
+cfn-lint template.yaml
+python tools/gen_coverage.py
+git diff --exit-code -- docs/coverage.csv docs/validation-checklist.md
+```
+
+The coverage generator updates the two documentation files from the tests and control register. If the final `git diff` reports changes, review and commit those generated updates. On Windows, the symlink security tests may need Developer Mode or symlink privileges; WSL is another way to run them in an environment like CI's Ubuntu runner.
 
 ### Deploy to an AWS sandbox
 Requires AWS CLI, SAM CLI, Python 3.12, and a Bedrock model that supports Converse with tool use. Use a sandbox account with budget alerts. No credentials in the repository.
