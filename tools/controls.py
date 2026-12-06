@@ -17,6 +17,7 @@ CONTROLS = [
     ('GOV-02', 'Governance', 'Governance'),
     ('GOV-03', 'Governance', 'Governance'),
     ('GOV-04', 'Governance', 'Governance'),
+    ('GOV-05', 'Governance', 'Framework mapping'),
     ('ARCH-01', 'Reference architecture', 'Reference architecture'),
     ('ARCH-02', 'Reference architecture', 'Reference architecture'),
     ('ARCH-03', 'Reference architecture', 'Reference architecture'),

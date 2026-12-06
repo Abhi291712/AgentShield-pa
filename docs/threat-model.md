@@ -21,3 +21,6 @@ Plan now permits three allowlisted read tools, with case scope determined exclus
 
 ## v0.3 update (supersedes v0.2 "future work" for items listed)
 Added offline-tested controls for: tool dispatch with manifest pinning and policy/approval/idempotency; delegated agent identity; hash-chained audit; kill switches; quotas and circuit breakers; memory quarantine; filter-first retrieval; eval regression gates; incident playbooks. Still unverified on AWS and still partial: Lambda role is table-wide read; guardrails are heuristic; tokens use a shared HMAC key; no durable human-approval API; no production RAG backend; no model red teaming against a live model. See README "Honest limits" and `docs/architecture.md`.
+
+## v0.4 update
+Threats are now mapped to STRIDE, OWASP Top 10 for LLM Applications 2025, OWASP Top 10 for Agentic Applications 2026, MITRE ATLAS and NIST AI RMF 1.0 in `tools/frameworks.py`, rendered to `docs/framework-mapping.md` from passing tests only. Each threat states its residual risk. Tests fail on invented framework IDs, on any OWASP or STRIDE item that is neither mapped nor explained, and on threats that rely on controls without a tagged test. The mapping is a self-assessment and adds no AWS or live-model evidence.
