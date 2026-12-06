@@ -128,4 +128,4 @@ template.yaml   AWS SAM template (API, Cognito, DynamoDB, audit table, alarms)
 
 ## License
 
-Add a license before sharing (MIT is a common choice for portfolio projects).
+MIT License. See [LICENSE](LICENSE).
