@@ -1,4 +1,4 @@
-# AgentShield
+# Agent-Shield
 
 **A security layer for AI agents in regulated workflows.** AgentShield sits between an LLM agent and everything it can touch (patient records, tools, memory, documents) and enforces identity, authorization, guardrails, human approval, audit and incident controls **in code**, so a manipulated model cannot turn into an unauthorized action.
 
